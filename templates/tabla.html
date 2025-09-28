@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plataformas Digitales - Tabla Interactiva</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-chart-bar"></i> Plataformas Digitales</h1>
+            <p class="subtitle">Explora las principales plataformas digitales del mundo</p>
+        </header>
+
+        <!-- Panel de filtros -->
+        <div class="filters-panel">
+            <div class="filter-group">
+                <label for="filtro_nombre">
+                    <i class="fas fa-search"></i> Buscar por nombre:
+                </label>
+                <input type="text" id="filtro_nombre" name="filtro_nombre" 
+                       value="{{ filtro_nombre }}" placeholder="Ej: Spotify, Netflix...">
+            </div>
+            
+            <div class="filter-group">
+                <label for="filtro_pais">
+                    <i class="fas fa-globe"></i> Filtrar por país:
+                </label>
+                <select id="filtro_pais" name="filtro_pais">
+                    <option value="">Todos los países</option>
+                    <option value="EE.UU." {% if filtro_pais == "EE.UU." %}selected{% endif %}>Estados Unidos</option>
+                    <option value="China" {% if filtro_pais == "China" %}selected{% endif %}>China</option>
+                    <option value="Suecia" {% if filtro_pais == "Suecia" %}selected{% endif %}>Suecia</option>
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button id="limpiar_filtros" class="btn btn-secondary">
+                    <i class="fas fa-eraser"></i> Limpiar Filtros
+                </button>
+                <button id="exportar_datos" class="btn btn-success">
+                    <i class="fas fa-download"></i> Exportar CSV
+                </button>
+            </div>
+        </div>
+
+        <!-- Información de resultados -->
+        <div class="results-info">
+            <span id="contador_resultados">{{ datos|length }} plataformas encontradas</span>
+        </div>
+
+        <!-- Tabla de datos -->
+        <div class="table-container">
+            {% if datos %}
+            <table id="tabla_plataformas">
+                <thead>
+                    <tr>
+                        <th class="sortable" data-column="nombre">
+                            <span>Nombre</span>
+                            {% if ordenar_por == 'nombre' %}
+                                <i class="fas fa-sort-{{ 'up' if direccion == 'asc' else 'down' }}"></i>
+                            {% else %}
+                                <i class="fas fa-sort"></i>
+                            {% endif %}
+                        </th>
+                        <th class="sortable" data-column="usuarios">
+                            <span>Usuarios Activos</span>
+                            {% if ordenar_por == 'usuarios' %}
+                                <i class="fas fa-sort-{{ 'up' if direccion == 'asc' else 'down' }}"></i>
+                            {% else %}
+                                <i class="fas fa-sort"></i>
+                            {% endif %}
+                        </th>
+                        <th class="sortable" data-column="fundado">
+                            <span>Año de Fundación</span>
+                            {% if ordenar_por == 'fundado' %}
+                                <i class="fas fa-sort-{{ 'up' if direccion == 'asc' else 'down' }}"></i>
+                            {% else %}
+                                <i class="fas fa-sort"></i>
+                            {% endif %}
+                        </th>
+                        <th class="sortable" data-column="pais">
+                            <span>País de Origen</span>
+                            {% if ordenar_por == 'pais' %}
+                                <i class="fas fa-sort-{{ 'up' if direccion == 'asc' else 'down' }}"></i>
+                            {% else %}
+                                <i class="fas fa-sort"></i>
+                            {% endif %}
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for plataforma in datos %}
+                    <tr>
+                        <td class="nombre-plataforma">
+                            <div class="platform-info">
+                                <span class="platform-name">{{ plataforma.nombre }}</span>
+                            </div>
+                        </td>
+                        <td class="usuarios">
+                            <span class="user-count">{{ plataforma.usuarios }}</span>
+                        </td>
+                        <td class="fundado">
+                            <span class="year">{{ plataforma.fundado }}</span>
+                        </td>
+                        <td class="pais">
+                            <span class="country">
+                                {% if plataforma.pais == "EE.UU." %}
+                                    <i class="fas fa-flag-usa"></i> {{ plataforma.pais }}
+                                {% elif plataforma.pais == "China" %}
+                                    <i class="fas fa-flag"></i> {{ plataforma.pais }}
+                                {% elif plataforma.pais == "Suecia" %}
+                                    <i class="fas fa-flag"></i> {{ plataforma.pais }}
+                                {% else %}
+                                    <i class="fas fa-globe"></i> {{ plataforma.pais }}
+                                {% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+                <div class="no-data">
+                    <i class="fas fa-search"></i>
+                    <h3>No se encontraron resultados</h3>
+                    <p>Intenta ajustar los filtros de búsqueda para ver más plataformas.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Panel de estadísticas -->
+        <div class="stats-panel">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Total de Plataformas</h3>
+                    <span class="stat-number">{{ datos|length }}</span>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-globe-americas"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Países Representados</h3>
+                    <span class="stat-number">{{ datos|map(attribute='pais')|unique|list|length }}</span>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Plataforma Más Antigua</h3>
+                    <span class="stat-number">
+                        {% set años = datos|map(attribute='fundado')|map('int')|list %}
+                        {{ años|min if años else 'N/A' }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
